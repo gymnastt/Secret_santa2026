@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>Secret Santa | Inbox</title>
+        <link rel="stylesheet" href="style.css">
+    </head>
+    <body>
+        <header>
+            <h1>📬 Organizer Inbox</h1>
+            <p>Account requests waiting for your review</p>
+            <nav aria-label="Main navigation">
+                <a href="index.html">Home</a>
+                <a href="chats.html">Chats</a>
+                <a href="supabase-app.html">Sign in</a>
+                <a href="inbox.html" aria-current="page">Inbox</a>
+                <a href="wishlists.html">Wish Lists</a>
+                <a href="draw.html">Draw</a>
+                <a href="emergency.html">Emergency</a>
+            </nav>
+        </header>
+        <main>
+            <p id="status" class="status" role="status" aria-live="polite">
+                Loading your inbox...
+            </p>
+            <section id="inbox" class="hidden">
+                <div class="row">
+                    <h2>Pending requests <span id="requestCount"></span></h2>
+                    <button id="refresh" type="button">Refresh</button>
+                </div>
+                <div id="requests" class="cards"></div>
+            </section>
+        </main>
+        <footer>Made with love, bows & Christmas magic ♡</footer>
+        <script type="module" src="JS/inbox.js"></script>
+    </body>
+</html>

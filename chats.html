@@ -77,23 +77,40 @@
         <header>
             <h1>💌 Christmas Chat Club</h1>
             <p>Your cozy place to plan, chat & share ♡</p>
-            <nav>
+            <nav aria-label="Main navigation">
                 <a href="index.html">Home</a>
-                <a href="account-portal.html">Account & approvals</a>
-                <a href="chats.html">Chats</a>
+                <a href="chats.html" aria-current="page">Chats</a>
+                <a href="supabase-app.html">Sign in</a>
+                <a href="inbox.html">Inbox</a>
+                <a href="wishlists.html">Wish Lists</a>
+                <a href="draw.html">Draw</a>
+                <a href="emergency.html">Emergency</a>
             </nav>
         </header>
         <main>
             <div id="notice" class="notice" role="status" aria-live="polite">
-                Sign in to see your chats.
+                Connect to your account to see your chats.
             </div>
+            <section id="signedOut">
+                <h2>Sign in to your account</h2>
+                <form id="login">
+                    <label for="email">Email</label>
+                    <input id="email" type="email" autocomplete="email" required>
+                    <label for="password">Password</label>
+                    <input id="password" type="password" autocomplete="current-password" required>
+                    <button type="submit">Sign in ♡</button>
+                </form>
+                <p>Need an account? <a href="supabase-app.html">Request one here</a>.</p>
+            </section>
+            <section id="signedIn" class="hidden">
+                <p id="identity" class="subtle"></p>
+                <button id="logout" type="button">Sign out</button>
+            </section>
             <section id="create" class="hidden">
                 <h2>🎀 New Conversation</h2>
-                <p>Choose one person, a few friends, or everyone in your approved group.</p>
+                <p>Choose one person, a few friends, or everyone in your approved group. The conversation name is created automatically.</p>
                 <label for="chatYear">Christmas year</label>
                 <input id="chatYear" type="number" min="2026" max="2100" value="2027">
-                <label for="chatTitle">Chat name</label>
-                <input id="chatTitle" maxlength="80" placeholder="Gift planning 🎁">
                 <div>
                     <button type="button" id="selectAll">Select everyone</button>
                     <button type="button" id="selectNone">Clear selection</button>

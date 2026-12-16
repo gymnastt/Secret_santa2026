@@ -10,90 +10,57 @@
         <header>
             <h1>🎀 Secret Santa ♡</h1>
             <p>A cozy little Christmas tradition</p>
-            <nav>
-                <a href="account-portal.html">Account</a>
-                <a href="chats.html">💌 Messaging Center</a>
-                <a href="#people">People</a>
-                <a href="#lists">Wish Lists</a>
-                <a href="#draw">Draw</a>
-                <a href="#emergency">🚨 Emergency</a>
+            <nav aria-label="Main navigation">
+                <a href="index.html" aria-current="page">Home</a>
+                <a href="chats.html">Chats</a>
+                <a href="supabase-app.html">Sign in</a>
+                <a href="inbox.html">Inbox</a>
+                <a href="wishlists.html">Wish Lists</a>
+                <a href="draw.html">Draw</a>
+                <a href="emergency.html">Emergency</a>
             </nav>
         </header>
         <main>
-            <div class="notice">
-                ✨ This is a <strong>single-browser prototype</strong>. Data stays on this device only. Do not use it for a real multi-phone exchange yet. We'll connect secure accounts and a database next.
-            </div>
-            <section id="accounts">
-                <h2>🎀 Returning next Christmas?</h2>
-                <p>
-                    You can keep your existing account, or request a new one for a future year. New accounts must be approved by the organizer before joining.
-                </p>
-                <form id="requestForm">
-                    <label for="requestName">Name for new account</label>
-                    <input id="requestName" required maxlength="60" placeholder="Your name or unique nickname">
-                    <label for="requestYear">Christmas year</label>
-                    <input id="requestYear" type="number" min="2026" max="2100" value="2027" required>
-                    <button>Request new account ♡</button>
-                </form>
-                <p id="requestStatus" role="status"></p>
+            <p id="status" class="status" role="status" aria-live="polite">
+                Sign in to view your exchange details.
+            </p>
+            <section>
+                <h2>Welcome to Secret Santa 🎀</h2>
+                <p>Sign in to join your group. Use the pages below to chat, share wish lists, reveal your draw, or manage the exchange.</p>
+                <div class="feature-grid">
+                    <a class="feature-card" href="supabase-app.html"><h3>Sign in</h3><p>Sign in or request an approved account.</p></a>
+                    <a class="feature-card" href="chats.html"><h3>Chats</h3><p>Start a conversation with your group.</p></a>
+                    <a class="feature-card" href="inbox.html"><h3>Inbox</h3><p>Review account requests if you are the organizer.</p></a>
+                    <a class="feature-card" href="wishlists.html"><h3>Wish Lists</h3><p>Share gift ideas with approved members.</p></a>
+                    <a class="feature-card" href="draw.html"><h3>Draw</h3><p>Privately reveal the person you are buying for.</p></a>
+                    <a class="feature-card" href="emergency.html"><h3>Emergency</h3><p>Organizer-only tools for the exchange.</p></a>
+                </div>
+                <p class="subtle">Wish lists are shared with approved group members. Secret Santa assignments are private to each participant and the organizer.</p>
             </section>
-            <section id="people">
-                <h2>🌲 Our Christmas Crew</h2>
-                <form id="addForm">
-                    <label for="person">Add a participant (any group size)</label>
+            <section id="exchangeSection" class="hidden">
+                <h2>🎄 Exchange details</h2>
+                <p id="exchangeInfo"></p>
+                <div id="ownerEditor" class="hidden">
+                    <h3>Set the date and price range</h3>
+                    <label for="exchangeYear">Christmas year</label>
+                    <input id="exchangeYear" type="number" min="2026" max="2100" required>
+                    <label for="exchangeDate">Exchange date</label>
+                    <input id="exchangeDate" type="date" required>
                     <div class="row">
-                        <input id="person" required maxlength="60" placeholder="First name or nickname">
-                        <button>Add person</button>
+                        <div>
+                            <label for="minPrice">Minimum budget (USD)</label>
+                            <input id="minPrice" type="number" min="0" step="0.01" required>
+                        </div>
+                        <div>
+                            <label for="maxPrice">Maximum budget (USD)</label>
+                            <input id="maxPrice" type="number" min="0" step="0.01" required>
+                        </div>
                     </div>
-                </form>
-                <div id="peopleList" class="cards"></div>
-            </section>
-            <section id="lists">
-                <h2>💌 Everyone's Wish Lists</h2>
-                <p>Click a name to see their list. Select your name to edit it in this prototype.</p>
-                <label for="listOwner">Edit list for</label>
-                <select id="listOwner"></select>
-                <label for="wishes">Gifts, favorite colors, snacks, stores, links...</label>
-                <textarea id="wishes" rows="5" placeholder="One wish per line"></textarea>
-                <button id="saveWishes">Save wish list ♡</button>
-                <div id="wishCards" class="cards"></div>
-            </section>
-            <section id="draw">
-                <h2>🎁 Secret Santa Draw</h2>
-                <p>Already drew a name elsewhere? Save that exact match first. Then assign the rest randomly.</p>
-                <div class="warning">
-                    ⚠️ <strong>Important:</strong> Only enter the person you actually drew! Choosing someone different can mess up everyone's assignments.
-                </div>
-                <label for="giver">Person who is giving</label>
-                <select id="giver"></select>
-                <label for="recipient">Person they already drew</label>
-                <select id="recipient"></select>
-                <button id="saveExisting">I confirm this is the real assignment</button>
-                <hr>
-                <button id="drawRemaining">🎀 Randomly assign remaining people</button>
-                <p id="drawStatus" role="status"></p>
-            </section>
-            <section id="emergency">
-                <h2>🚨 Emergency</h2>
-                <div class="warning">
-                    Prototype only: this organizer PIN is stored on this device and is <strong>not secure</strong>. Don't use a real password here.
-                </div>
-                <div id="locked">
-                    <label for="pin">Organizer demo PIN</label>
-                    <input id="pin" type="password" autocomplete="off" placeholder="Create or enter PIN">
-                    <button id="unlock">Unlock</button>
-                </div>
-                <div id="unlocked" hidden>
-                    <h3>Pending account requests</h3>
-                    <div id="pendingRequests" class="cards"></div>
-                    <p>Click a name to reveal who they have.</p>
-                    <div id="assignmentCards" class="cards"></div>
-                    <button id="lock">Lock emergency page</button>
-                    <button id="reset" class="danger">Reset this year's assignments</button>
+                    <button id="saveExchange" type="button">Save exchange details</button>
                 </div>
             </section>
         </main>
         <footer>Made with love, bows & Christmas magic ♡</footer>
-        <script src="script.js"></script>
+        <script type="module" src="JS/home.js"></script>
     </body>
 </html>

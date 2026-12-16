@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>Secret Santa | Wish Lists</title>
+        <link rel="stylesheet" href="style.css">
+    </head>
+    <body>
+        <header>
+            <h1>🎁 Wish Lists</h1>
+            <p>Gift ideas to make your exchange easier</p>
+            <nav aria-label="Main navigation">
+                <a href="index.html">Home</a>
+                <a href="chats.html">Chats</a>
+                <a href="supabase-app.html">Sign in</a>
+                <a href="inbox.html">Inbox</a>
+                <a href="wishlists.html" aria-current="page">Wish Lists</a>
+                <a href="draw.html">Draw</a>
+                <a href="emergency.html">Emergency</a>
+            </nav>
+        </header>
+        <main>
+            <p id="status" class="status" role="status" aria-live="polite">
+                Loading wish lists...
+            </p>
+            <section id="myListSection" class="hidden">
+                <h2>My wish list</h2>
+                <p>Write one idea per line. Approved group members can see your list.</p>
+                <label for="myWishes">Gift ideas, favorite snacks, colors, stores, or links</label>
+                <textarea id="myWishes" rows="8" maxlength="5000" placeholder="A cozy blanket&#10;Favorite color: green"></textarea>
+                <button id="saveWishes" type="button">Save my wish list</button>
+            </section>
+            <section id="directorySection" class="hidden">
+                <h2>Everyone's wish lists</h2>
+                <div id="directory" class="cards"></div>
+            </section>
+        </main>
+        <footer>Made with love, bows & Christmas magic ♡</footer>
+        <script type="module" src="JS/wishlists.js"></script>
+    </body>
+</html>

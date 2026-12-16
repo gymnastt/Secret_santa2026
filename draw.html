@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>Secret Santa | Draw</title>
+        <link rel="stylesheet" href="style.css">
+    </head>
+    <body>
+        <header>
+            <h1>🎀 Your Secret Santa Draw</h1>
+            <p>Your assignment stays private</p>
+            <nav aria-label="Main navigation">
+                <a href="index.html">Home</a>
+                <a href="chats.html">Chats</a>
+                <a href="supabase-app.html">Sign in</a>
+                <a href="inbox.html">Inbox</a>
+                <a href="wishlists.html">Wish Lists</a>
+                <a href="draw.html" aria-current="page">Draw</a>
+                <a href="emergency.html">Emergency</a>
+            </nav>
+        </header>
+        <main>
+            <p id="status" class="status" role="status" aria-live="polite">
+                Loading your draw...
+            </p>
+            <section id="drawSection" class="hidden">
+                <h2>Christmas <span id="drawYear"></span></h2>
+                <p>When the organizer has created the draw, reveal the person you are buying for. Only you and the organizer can access this match.</p>
+                <button id="reveal" type="button">Reveal my person</button>
+                <p id="assignment" class="status hidden" aria-live="polite"></p>
+            </section>
+        </main>
+        <footer>Made with love, bows & Christmas magic ♡</footer>
+        <script type="module" src="JS/draw.js"></script>
+    </body>
+</html>

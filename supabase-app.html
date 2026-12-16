@@ -3,164 +3,58 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width,initial-scale=1">
-        <title>Cozy Secret Santa ♡</title>
+        <title>Secret Santa | Sign in</title>
         <link rel="stylesheet" href="style.css">
-        <style>
-            .hidden {
-                display: none !important;
-            }
-            .two {
-                display: grid;
-                grid-template-columns: 1fr 2fr;
-                gap: 15px;
-            }
-            .chatwindow {
-                height: 300px;
-                overflow: auto;
-                border: 1px solid #edd0d7;
-                border-radius: 15px;
-                padding: 12px;
-            }
-            .chatwindow p {
-                background: #fceef2;
-                border-radius: 12px;
-                padding: 10px;
-                overflow-wrap: anywhere;
-            }
-            .status {
-                padding: 12px;
-                background: #fff1d9;
-                border-radius: 12px;
-            }
-            .chatbutton {
-                display: block;
-                width: 100%;
-                text-align: left;
-            }
-            .chatbutton.active {
-                background: #d4af7a;
-            }
-            .check {
-                display: block;
-                margin: 8px 0;
-            }
-            .check input {
-                width: auto;
-            }
-            @media (max-width: 600px) {
-                .two {
-                    grid-template-columns: 1fr;
-                }
-            }
-        </style>
     </head>
     <body>
         <header>
             <h1>🎀 Cozy Secret Santa</h1>
             <p>Our Christmas club, year after year ♡</p>
-            <nav>
-                <a href="index.html">Home prototype</a>
-                <a href="#accounts">Accounts</a>
-                <a href="#messages">Messaging Center</a>
-                <a href="#approvals">Owner Inbox</a>
+            <nav aria-label="Main navigation">
+                <a href="index.html">Home</a>
+                <a href="chats.html">Chats</a>
+                <a href="supabase-app.html" aria-current="page">Sign in</a>
+                <a href="inbox.html">Inbox</a>
+                <a href="wishlists.html">Wish Lists</a>
+                <a href="draw.html">Draw</a>
+                <a href="emergency.html">Emergency</a>
             </nav>
         </header>
         <main>
-            <p id="status" class="status" role="status" aria-live="polite">Loading...</p>
+            <p id="status" class="status" role="status" aria-live="polite">
+                Loading account...
+            </p>
             <section id="accounts">
-                <h2>💌 Account Center</h2>
+                <h2>🎀 Returning next Christmas?</h2>
                 <div id="loggedOut">
-                    <form id="signup">
-                        <h3>Request a new account</h3>
-                        <label for="name">Your name</label>
-                        <input id="name" maxlength="60" required>
-                        <label for="email">Email</label>
-                        <input id="email" type="email" required>
-                        <label for="password">Password (at least 8 characters)</label>
-                        <input id="password" type="password" minlength="8" required>
-                        <label for="signupYear">Christmas year</label>
-                        <input id="signupYear" type="number" min="2026" max="2100" value="2027" required>
-                        <button>Request approval 🎀</button>
+                    <form id="login">
+                        <h3>Sign in to your account</h3>
+                        <label for="loginEmail">Email</label>
+                        <input id="loginEmail" type="email" autocomplete="email" required>
+                        <label for="loginPassword">Password</label>
+                        <input id="loginPassword" type="password" autocomplete="current-password" required>
+                        <button type="submit">Sign in ♡</button>
                     </form>
                     <hr>
-                    <form id="login">
-                        <h3>Already a member?</h3>
-                        <label for="loginEmail">Email</label>
-                        <input id="loginEmail" type="email" required>
-                        <label for="loginPassword">Password</label>
-                        <input id="loginPassword" type="password" required>
-                        <button>Sign in ♡</button>
+                    <form id="signup">
+                        <h3>New here? Request an account</h3>
+                        <label for="name">Your name</label>
+                        <input id="name" maxlength="60" autocomplete="name" required>
+                        <label for="email">Email</label>
+                        <input id="email" type="email" autocomplete="email" required>
+                        <label for="password">Create password (at least 8 characters)</label>
+                        <input id="password" type="password" minlength="8" autocomplete="new-password" required>
+                        <label for="signupYear">Christmas year</label>
+                        <input id="signupYear" type="number" min="2026" max="2100" value="2027" required>
+                        <button type="submit">Request approval 🎀</button>
                     </form>
                 </div>
                 <div id="loggedIn" class="hidden">
-                    <p id="who"></p>
+                    <h3 id="identity"></h3>
                     <p id="approval"></p>
                     <button id="logout" type="button">Sign out</button>
                 </div>
             </section>
-            <section id="messages" class="hidden">
-                <h2>📬 Messaging Center <span id="unread"></span></h2>
-                <label for="yearFilter">Christmas year</label>
-                <select id="yearFilter"></select>
-                <label class="check">
-                    <input type="checkbox" id="notifications">
-                    🔔 Browser notifications while this page is open
-                </label>
-                <details>
-                    <summary>🎀 Start a new conversation</summary>
-                    <label for="chatName">Chat name</label>
-                    <input id="chatName" maxlength="80" placeholder="Gift planning">
-                    <div id="choices"></div>
-                    <button id="makeChat" type="button">Create chat ♡</button>
-                </details>
-                <div class="two">
-                    <aside>
-                        <label for="search">Search chats</label>
-                        <input id="search" type="search" placeholder="Search...">
-                        <div id="chatList"></div>
-                    </aside>
-                    <div>
-                        <h3 id="chatTitle">Choose a chat</h3>
-                        <div id="thread" class="chatwindow" role="log"></div>
-                        <form id="send">
-                            <label for="text">Message</label>
-                            <div class="row">
-                                <input id="text" maxlength="2000" required placeholder="Write a message...">
-                                <button>Send</button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </section>
-            <section id="approvals" class="hidden">
-                <h2>👑 Owner Approval Inbox <span id="pendingCount"></span></h2>
-                <div id="requests"></div>
-            </section>
-
-            <section id="wishlists" class="hidden">
-    <h2>🎀 Christmas Wish Lists</h2>
-
-    <p>
-        Share your Christmas wishes and
-        explore everyone else's lists! ♡
-    </p>
-
-    <h3>💗 My Wish List</h3>
-
-    <textarea
-        id="myWishes"
-        rows="6"
-        placeholder="Add gifts, favorite snacks, colors, stores, and links!"
-    ></textarea>
-
-    <button id="saveWishlist" type="button">
-        Save My Wish List ♡
-    </button>
-
-    <h3>🎁 Everyone's Wish Lists</h3>
-
-    <div id="wishlistDirectory"></div>
-</section>
         </main>
         <footer>Made with love, bows & Christmas magic ♡</footer>
         <script type="module" src="supabase-app.js"></script>

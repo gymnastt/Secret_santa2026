@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>Secret Santa | Emergency</title>
+        <link rel="stylesheet" href="style.css">
+    </head>
+    <body>
+        <header>
+            <h1>🚨 Organizer Emergency</h1>
+            <p>Private tools for managing the Secret Santa draw</p>
+            <nav aria-label="Main navigation">
+                <a href="index.html">Home</a>
+                <a href="chats.html">Chats</a>
+                <a href="supabase-app.html">Sign in</a>
+                <a href="inbox.html">Inbox</a>
+                <a href="wishlists.html">Wish Lists</a>
+                <a href="draw.html">Draw</a>
+                <a href="emergency.html" aria-current="page">Emergency</a>
+            </nav>
+        </header>
+        <main>
+            <p id="status" class="status" role="status" aria-live="polite">
+                Checking organizer access...
+            </p>
+            <section id="ownerTools" class="hidden">
+                <div class="warning">
+                    Only the organizer can see assignments here. Revealing this page may spoil the exchange for other people.
+                </div>
+                <label for="drawYear">Christmas year</label>
+                <select id="drawYear"></select>
+                <button id="createDraw" type="button">Create or replace this year's draw</button>
+                <button id="resetDraw" type="button" class="danger">Clear this year's draw</button>
+                <h2>Assignments</h2>
+                <div id="assignments" class="cards"></div>
+            </section>
+        </main>
+        <footer>Made with love, bows & Christmas magic ♡</footer>
+        <script type="module" src="JS/emergency.js"></script>
+    </body>
+</html>

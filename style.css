@@ -53,6 +53,17 @@ nav a {
     border-radius: 30px;
 }
 
+nav a:hover,
+nav a[aria-current="page"] {
+    background: #d8a7b1;
+    color: #243b30;
+}
+
+button:disabled {
+    opacity: 0.55;
+    cursor: wait;
+}
+
 main {
     max-width: 900px;
     margin: auto;
@@ -70,6 +81,42 @@ section {
 
 section:nth-of-type(even) {
     background: #fdf0f2;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+    margin: 20px 0;
+}
+
+.feature-card {
+    display: block;
+    padding: 20px;
+    color: #344e41;
+    text-decoration: none;
+    background: #fff;
+    border: 1px solid #ecd9dc;
+    border-radius: 18px;
+    box-shadow: 0 8px 25px #344e4110;
+}
+
+.feature-card:hover {
+    background: #fdf0f2;
+}
+
+.feature-card h3 {
+    margin-top: 0;
+}
+
+.status {
+    padding: 12px;
+    border-radius: 12px;
+    background: #f8e7ea;
 }
 
 label {
