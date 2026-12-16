@@ -125,6 +125,16 @@ label {
     margin: 14px 0 6px;
 }
 
+.inline-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.inline-check input {
+    width: auto;
+}
+
 input,
 select,
 textarea {

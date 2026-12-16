@@ -7,6 +7,22 @@ function showStatus(message) {
     $('status').textContent = message;
 }
 
+function renderRows(container, rows, names) {
+    container.replaceChildren(...rows.map(row => {
+        const card = document.createElement('article');
+        card.className = 'card';
+        card.textContent = (names.get(row.giver_id) || 'Member') + ' → ' +
+            (names.get(row.recipient_id) || 'Member');
+        return card;
+    }));
+    if (rows.length === 0) {
+        const empty = document.createElement('p');
+        empty.className = 'subtle';
+        empty.textContent = 'No entries yet.';
+        container.append(empty);
+    }
+}
+
 async function loadAssignments() {
     const { data: members, error: membersError } = await supabase
         .from('profiles')
@@ -18,60 +34,61 @@ async function loadAssignments() {
         showStatus('Could not load members: ' + membersError.message);
         return;
     }
-    const { data: assignments, error } = await supabase
-        .from('secret_assignments')
-        .select('giver_id,recipient_id')
-        .eq('christmas_year', year);
-    if (error) {
-        showStatus('Could not load assignments: ' + error.message);
+
+    const [preResult, finalResult] = await Promise.all([
+        supabase.from('secret_preassignments')
+            .select('giver_id,recipient_id')
+            .eq('christmas_year', year),
+        supabase.from('secret_assignments')
+            .select('giver_id,recipient_id')
+            .eq('christmas_year', year)
+    ]);
+    if (preResult.error) {
+        showStatus('Could not load submitted existing draws: ' + preResult.error.message);
+        return;
+    }
+    if (finalResult.error) {
+        showStatus('Could not load final assignments: ' + finalResult.error.message);
         return;
     }
 
     const names = new Map(members.map(member => [member.id, member.display_name]));
-    $('assignments').replaceChildren(...assignments.map(assignment => {
-        const card = document.createElement('article');
-        card.className = 'card';
-        card.textContent = names.get(assignment.giver_id) + ' → ' +
-            names.get(assignment.recipient_id);
-        return card;
-    }));
-    if (assignments.length === 0) {
-        const empty = document.createElement('p');
-        empty.className = 'subtle';
-        empty.textContent = 'There is no draw for this year yet.';
-        $('assignments').append(empty);
-    }
+    $('preDrawCount').textContent = '(' + preResult.data.length + ' submitted)';
+    renderRows($('preAssignments'), preResult.data, names);
+    renderRows($('assignments'), finalResult.data, names);
+    $('createDraw').disabled = finalResult.data.length > 0;
+    $('resetDraw').disabled = preResult.data.length === 0 && finalResult.data.length === 0;
 }
 
 async function createDraw() {
-    if (!window.confirm('Create a new draw for ' + year + '? This replaces any existing assignments for that year.')) return;
+    if (!window.confirm('Finalize the draw for ' + year + '? Submitted existing matches will be kept, and the remaining members will be assigned now.')) return;
     const button = $('createDraw');
     button.disabled = true;
     const { data, error } = await supabase.rpc('create_secret_draw', {
         p_year: year
     });
-    button.disabled = false;
     if (error) {
-        showStatus('Could not create the draw: ' + error.message);
+        button.disabled = false;
+        showStatus('Could not finalize the draw: ' + error.message);
         return;
     }
-    showStatus('Draw created for ' + data + ' approved members.');
+    showStatus('Draw finalized for ' + data + ' approved members.');
     await loadAssignments();
 }
 
 async function resetDraw() {
-    if (!window.confirm('Clear every assignment for ' + year + '? Participants will no longer be able to reveal their match.')) return;
+    if (!window.confirm('Reset ' + year + '? This clears the final assignments and all submitted existing-draw entries.')) return;
     const button = $('resetDraw');
     button.disabled = true;
     const { data, error } = await supabase.rpc('reset_secret_draw', {
         p_year: year
     });
-    button.disabled = false;
     if (error) {
-        showStatus('Could not clear the draw: ' + error.message);
+        button.disabled = false;
+        showStatus('Could not reset the draw: ' + error.message);
         return;
     }
-    showStatus('Cleared ' + data + ' assignments for ' + year + '.');
+    showStatus('Cleared ' + data + ' stored draw entries for ' + year + '.');
     await loadAssignments();
 }
 

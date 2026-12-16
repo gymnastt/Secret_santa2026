@@ -26,7 +26,20 @@
             </p>
             <section id="drawSection" class="hidden">
                 <h2>Christmas <span id="drawYear"></span></h2>
-                <p>When the organizer has created the draw, reveal the person you are buying for. Only you and the organizer can access this match.</p>
+                <p>If you drew a name before using this page, enter that exact match below. After everyone who already drew has submitted, the organizer can assign the remaining matches.</p>
+                <label class="inline-check">
+                    <input id="alreadyDrew" type="checkbox">
+                    I already drew someone
+                </label>
+                <div id="priorDrawFields" class="hidden">
+                    <label for="priorRecipient">Who did you draw?</label>
+                    <select id="priorRecipient"></select>
+                    <button id="savePreDraw" type="button">Save my existing draw</button>
+                </div>
+                <button id="clearPreDraw" type="button" class="hidden">Remove my saved entry</button>
+                <p id="preDrawStatus" class="subtle" role="status" aria-live="polite"></p>
+                <hr>
+                <p>The draw stays private. You can reveal your match after the organizer finalizes everyone’s assignments.</p>
                 <button id="reveal" type="button">Reveal my person</button>
                 <p id="assignment" class="status hidden" aria-live="polite"></p>
             </section>

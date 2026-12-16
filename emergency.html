@@ -30,9 +30,12 @@
                 </div>
                 <label for="drawYear">Christmas year</label>
                 <select id="drawYear"></select>
-                <button id="createDraw" type="button">Create or replace this year's draw</button>
-                <button id="resetDraw" type="button" class="danger">Clear this year's draw</button>
-                <h2>Assignments</h2>
+                <p>Review the submitted existing draws below. When everyone who already drew has entered theirs, finalize to assign the rest.</p>
+                <button id="createDraw" type="button">Finalize draw and assign remaining</button>
+                <button id="resetDraw" type="button" class="danger">Reset this year's draw and submissions</button>
+                <h2>Already-drawn submissions <span id="preDrawCount"></span></h2>
+                <div id="preAssignments" class="cards"></div>
+                <h2>Final assignments</h2>
                 <div id="assignments" class="cards"></div>
             </section>
         </main>

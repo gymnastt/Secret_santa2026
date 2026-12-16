@@ -58,6 +58,15 @@ create table if not exists public.secret_assignments (
  unique(christmas_year, recipient_id),
  check(giver_id <> recipient_id)
 );
+create table if not exists public.secret_preassignments (
+ christmas_year int not null check(christmas_year between 2026 and 2100),
+ giver_id uuid not null references public.profiles(id) on delete cascade,
+ recipient_id uuid not null references public.profiles(id) on delete cascade,
+ submitted_at timestamptz not null default now(),
+ primary key(christmas_year, giver_id),
+ unique(christmas_year, recipient_id),
+ check(giver_id <> recipient_id)
+);
 create table if not exists public.exchange_details (
  christmas_year int primary key check(christmas_year between 2026 and 2100),
  event_date date not null,
@@ -97,22 +106,115 @@ begin
  if not public.is_approved() then raise exception 'Approval required'; end if;
  update public.chat_members set last_read_at=now() where chat_id=p_chat and user_id=auth.uid();
 end $$;
+create or replace function public.save_my_preassignment(p_year int,p_recipient uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+ if not public.is_approved() then raise exception 'Approval required'; end if;
+ if p_year not between 2026 and 2100 then raise exception 'Invalid Christmas year'; end if;
+ perform pg_catalog.pg_advisory_xact_lock(74621,p_year);
+ if exists(select 1 from public.secret_assignments where christmas_year=p_year) then
+  raise exception 'The draw has already been finalized';
+ end if;
+ if not exists(select 1 from public.profiles where id=auth.uid() and status='approved' and requested_year=p_year) then
+  raise exception 'You are not participating in this Christmas year';
+ end if;
+ if p_recipient=auth.uid() or not exists(
+  select 1 from public.profiles where id=p_recipient and status='approved' and requested_year=p_year
+ ) then raise exception 'Choose another approved member in your Christmas group'; end if;
+ insert into public.secret_preassignments(christmas_year,giver_id,recipient_id)
+ values(p_year,auth.uid(),p_recipient)
+ on conflict(christmas_year,giver_id) do update set
+  recipient_id=excluded.recipient_id,
+  submitted_at=now();
+end $$;
+create or replace function public.clear_my_preassignment(p_year int) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+ if not public.is_approved() then raise exception 'Approval required'; end if;
+ if p_year not between 2026 and 2100 then raise exception 'Invalid Christmas year'; end if;
+ perform pg_catalog.pg_advisory_xact_lock(74621,p_year);
+ if exists(select 1 from public.secret_assignments where christmas_year=p_year) then
+  raise exception 'The draw has already been finalized';
+ end if;
+ delete from public.secret_preassignments where christmas_year=p_year and giver_id=auth.uid();
+end $$;
 create or replace function public.create_secret_draw(p_year int) returns int
 language plpgsql security definer set search_path = '' as $$
-declare v_ids uuid[]; v_count int; v_offset int; v_index int;
+declare
+ v_members uuid[];
+ v_givers uuid[];
+ v_recipients uuid[];
+ v_bad int[];
+ v_count int;
+ v_remaining int;
+ v_index int;
+ v_i int;
+ v_j int;
+ v_candidate int;
+ v_temp uuid;
 begin
  if not public.is_owner() then raise exception 'Owner only'; end if;
  if p_year not between 2026 and 2100 then raise exception 'Invalid Christmas year'; end if;
  perform pg_catalog.pg_advisory_xact_lock(74621,p_year);
- select array_agg(id order by random()) into v_ids
+ if exists(select 1 from public.secret_assignments where christmas_year=p_year) then
+  raise exception 'A draw already exists; clear it before creating another';
+ end if;
+ select array_agg(id order by random()) into v_members
  from public.profiles where status='approved' and requested_year=p_year;
- v_count := coalesce(array_length(v_ids,1),0);
+ v_count := coalesce(array_length(v_members,1),0);
  if v_count < 2 then raise exception 'At least two approved members are required for this year'; end if;
- delete from public.secret_assignments where christmas_year=p_year;
- v_offset := 1 + floor(random() * (v_count - 1))::int;
- for v_index in 1..v_count loop
+ if exists(
+  select 1 from public.secret_preassignments pre
+  where pre.christmas_year=p_year and (
+   not exists(select 1 from public.profiles g where g.id=pre.giver_id and g.status='approved' and g.requested_year=p_year)
+   or not exists(select 1 from public.profiles r where r.id=pre.recipient_id and r.status='approved' and r.requested_year=p_year)
+  )
+ ) then raise exception 'A pre-drawn match is no longer valid; ask the participant to update it'; end if;
+ insert into public.secret_assignments(christmas_year,giver_id,recipient_id,created_by)
+ select p_year,giver_id,recipient_id,auth.uid()
+ from public.secret_preassignments where christmas_year=p_year;
+ select array_agg(g.id order by random()) into v_givers
+ from public.profiles g
+ where g.status='approved' and g.requested_year=p_year
+  and not exists(select 1 from public.secret_preassignments pre where pre.christmas_year=p_year and pre.giver_id=g.id);
+ select array_agg(r.id order by random()) into v_recipients
+ from public.profiles r
+ where r.status='approved' and r.requested_year=p_year
+  and not exists(select 1 from public.secret_preassignments pre where pre.christmas_year=p_year and pre.recipient_id=r.id);
+ v_remaining := coalesce(array_length(v_givers,1),0);
+ if v_remaining <> coalesce(array_length(v_recipients,1),0) then
+  raise exception 'Pre-drawn matches are inconsistent; review them before finalizing';
+ end if;
+ loop
+  v_bad := array[]::int[];
+  for v_index in 1..v_remaining loop
+   if v_givers[v_index]=v_recipients[v_index] then
+    v_bad := array_append(v_bad,v_index);
+   end if;
+  end loop;
+  if coalesce(array_length(v_bad,1),0)=0 then exit; end if;
+  v_i := v_bad[1];
+  if array_length(v_bad,1) >= 2 then
+   v_j := v_bad[2];
+  else
+   v_j := null;
+   for v_candidate in 1..v_remaining loop
+    if v_candidate <> v_i
+       and v_recipients[v_candidate] <> v_givers[v_i]
+       and v_recipients[v_i] <> v_givers[v_candidate] then
+     v_j := v_candidate;
+     exit;
+    end if;
+   end loop;
+   if v_j is null then raise exception 'No valid draw is possible with these pre-drawn matches'; end if;
+  end if;
+  v_temp := v_recipients[v_i];
+  v_recipients[v_i] := v_recipients[v_j];
+  v_recipients[v_j] := v_temp;
+ end loop;
+ for v_index in 1..v_remaining loop
   insert into public.secret_assignments(christmas_year,giver_id,recipient_id,created_by)
-  values(p_year,v_ids[v_index],v_ids[((v_index - 1 + v_offset) % v_count) + 1],auth.uid());
+  values(p_year,v_givers[v_index],v_recipients[v_index],auth.uid());
  end loop;
  return v_count;
 end $$;
@@ -130,13 +232,16 @@ begin
 end $$;
 create or replace function public.reset_secret_draw(p_year int) returns int
 language plpgsql security definer set search_path = '' as $$
-declare v_deleted int;
+declare v_deleted int; v_pre_deleted int;
 begin
  if not public.is_owner() then raise exception 'Owner only'; end if;
  if p_year not between 2026 and 2100 then raise exception 'Invalid Christmas year'; end if;
+ perform pg_catalog.pg_advisory_xact_lock(74621,p_year);
  delete from public.secret_assignments where christmas_year=p_year;
  get diagnostics v_deleted = row_count;
- return v_deleted;
+ delete from public.secret_preassignments where christmas_year=p_year;
+ get diagnostics v_pre_deleted = row_count;
+ return v_deleted + v_pre_deleted;
 end $$;
 create or replace function public.save_exchange_details(
  p_year int,p_date date,p_min_price numeric,p_max_price numeric
@@ -162,14 +267,16 @@ revoke all on function public.make_chat(text,int,uuid[]) from public;
 revoke all on function public.review_account(uuid,boolean) from public;
 revoke all on function public.mark_chat_read(uuid) from public;
 revoke all on function public.create_secret_draw(int),public.my_secret_assignment(int),public.reset_secret_draw(int) from public;
+revoke all on function public.save_my_preassignment(int,uuid),public.clear_my_preassignment(int) from public;
 revoke all on function public.save_exchange_details(int,date,numeric,numeric) from public;
-grant execute on function public.make_chat(text,int,uuid[]),public.review_account(uuid,boolean),public.mark_chat_read(uuid),public.create_secret_draw(int),public.my_secret_assignment(int),public.reset_secret_draw(int),public.save_exchange_details(int,date,numeric,numeric) to authenticated;
+grant execute on function public.make_chat(text,int,uuid[]),public.review_account(uuid,boolean),public.mark_chat_read(uuid),public.create_secret_draw(int),public.my_secret_assignment(int),public.reset_secret_draw(int),public.save_my_preassignment(int,uuid),public.clear_my_preassignment(int),public.save_exchange_details(int,date,numeric,numeric) to authenticated;
 alter table public.profiles enable row level security;
 alter table public.chats enable row level security;
 alter table public.chat_members enable row level security;
 alter table public.messages enable row level security;
 alter table public.wishlists enable row level security;
 alter table public.secret_assignments enable row level security;
+alter table public.secret_preassignments enable row level security;
 alter table public.exchange_details enable row level security;
 create policy "profile self owner or approved directory" on public.profiles for select to authenticated
  using(id=auth.uid() or public.is_owner() or (public.is_approved() and status='approved'));
@@ -190,6 +297,8 @@ create policy "members update own wishlist" on public.wishlists for update to au
  with check(public.is_approved() and user_id=auth.uid());
 create policy "members see only own draw and owner sees all" on public.secret_assignments for select to authenticated
  using(public.is_approved() and (giver_id=auth.uid() or public.is_owner()));
+create policy "members see own pre-draw and owner sees all" on public.secret_preassignments for select to authenticated
+ using(public.is_approved() and (giver_id=auth.uid() or public.is_owner()));
 create policy "approved members view exchange details" on public.exchange_details for select to authenticated
  using(public.is_approved());
 -- No client insert/update/delete policies for profiles, chats, or chat_members.
@@ -197,6 +306,7 @@ create policy "approved members view exchange details" on public.exchange_detail
 -- Enable Realtime for messages in Dashboard > Database > Publications > supabase_realtime.
 revoke all on public.wishlists from anon,authenticated;
 revoke all on public.secret_assignments from anon,authenticated;
+revoke all on public.secret_preassignments from anon,authenticated;
 revoke all on public.exchange_details from anon,authenticated;
 grant select,insert,update on public.wishlists to authenticated;
-grant select on public.secret_assignments,public.exchange_details to authenticated;
+grant select on public.secret_assignments,public.secret_preassignments,public.exchange_details to authenticated;
