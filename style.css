@@ -200,6 +200,99 @@ textarea:focus-visible {
     width: 100%;
 }
 
+.person-button {
+    width: 100%;
+    min-height: 56px;
+}
+
+.accounts-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.account-edit-form {
+    margin-top: 12px;
+}
+
+.account-edit-form button {
+    width: 100%;
+}
+
+.wishlist-items {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin: 12px 0;
+}
+
+.wishlist-product {
+    display: flex;
+    flex-direction: column;
+    aspect-ratio: 1;
+    min-width: 0;
+    overflow: hidden;
+    color: #344e41;
+    text-decoration: none;
+    background: #fff8f0;
+    border: 1px solid #e9c9d0;
+    border-radius: 14px;
+}
+
+.wishlist-product:hover {
+    border-color: #d8a7b1;
+    box-shadow: 0 5px 16px #344e4120;
+}
+
+.wishlist-product img,
+.wishlist-product-placeholder {
+    display: grid;
+    width: 100%;
+    height: 62%;
+    flex: none;
+    place-items: center;
+    object-fit: cover;
+    background: #fdf0f2;
+    color: #587360;
+}
+
+.wishlist-product-details {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    min-height: 0;
+    padding: 10px;
+    overflow-wrap: anywhere;
+}
+
+.wishlist-product-details strong {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.wishlist-product-price {
+    font-weight: 700;
+    color: #587360;
+}
+
+.wishlist-edit-item {
+    min-width: 0;
+}
+
+.wishlist-edit-item .wishlist-product {
+    width: 100%;
+}
+
+.wishlist-item-actions {
+    margin-top: 4px;
+}
+
+.item-remove {
+    margin-bottom: 0;
+}
+
 .notice,
 .warning {
     padding: 14px;
@@ -234,6 +327,14 @@ footer {
     nav {
         justify-content: flex-start;
     }
+
+    .accounts-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .wishlist-items {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
 @media (max-width: 480px) {
@@ -244,4 +345,9 @@ footer {
     section {
         padding: 17px;
     }
+
+    .wishlist-items {
+        grid-template-columns: 1fr;
+    }
+
 }

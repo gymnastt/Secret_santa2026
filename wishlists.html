@@ -15,6 +15,7 @@
                 <a href="chats.html">Chats</a>
                 <a href="supabase-app.html">Sign in</a>
                 <a href="inbox.html">Inbox</a>
+                <a href="accounts.html">Accounts</a>
                 <a href="wishlists.html" aria-current="page">Wish Lists</a>
                 <a href="draw.html">Draw</a>
                 <a href="emergency.html">Emergency</a>
@@ -24,16 +25,40 @@
             <p id="status" class="status" role="status" aria-live="polite">
                 Loading wish lists...
             </p>
+            <section id="assignedSection" class="hidden">
+                <h2>Your drawn person's wish list</h2>
+                <div id="assignedWishlist"></div>
+            </section>
+            <section id="otherListsSection" class="hidden">
+                <h2>Other people's wish lists</h2>
+                <p>Choose a name to open their wish list.</p>
+                <div id="peopleButtons" class="cards"></div>
+                <div id="selectedWishlistSection" class="hidden">
+                    <div id="selectedWishlist"></div>
+                </div>
+            </section>
             <section id="myListSection" class="hidden">
                 <h2>My wish list</h2>
-                <p>Write one idea per line. Approved group members can see your list.</p>
-                <label for="myWishes">Gift ideas, favorite snacks, colors, stores, or links</label>
-                <textarea id="myWishes" rows="8" maxlength="5000" placeholder="A cozy blanket&#10;Favorite color: green"></textarea>
+                <p>Approved group members can see your list.</p>
+                <label for="favoriteColor">Favorite color</label>
+                <input id="favoriteColor" type="text" maxlength="100" placeholder="e.g. green">
+                <label for="favoriteCandy">Favorite candy</label>
+                <input id="favoriteCandy" type="text" maxlength="100" placeholder="e.g. chocolate">
+                <label for="itemUrl">Add an item link</label>
+                <div class="row">
+                    <input id="itemUrl" type="url" maxlength="2000" placeholder="https://example.com/item">
+                    <button id="lookupItem" type="button">Get product details</button>
+                </div>
+                <p class="subtle">Use “Get product details” to automatically fill the name, price, and photo when the website provides them.</p>
+                <label for="itemName">Item name</label>
+                <input id="itemName" type="text" maxlength="200" placeholder="e.g. Cozy blanket">
+                <label for="itemPrice">Price</label>
+                <input id="itemPrice" type="text" maxlength="100" placeholder="e.g. $25.00">
+                <button id="addItem" type="button">Add to wish list</button>
+                <div id="myWishlistItems" class="wishlist-items" aria-live="polite"></div>
+                <label for="wishlistNotes">Notes</label>
+                <textarea id="wishlistNotes" rows="4" maxlength="5000" placeholder="Sizes, colors, or other helpful details"></textarea>
                 <button id="saveWishes" type="button">Save my wish list</button>
-            </section>
-            <section id="directorySection" class="hidden">
-                <h2>Everyone's wish lists</h2>
-                <div id="directory" class="cards"></div>
             </section>
         </main>
         <footer>Made with love, bows & Christmas magic ♡</footer>

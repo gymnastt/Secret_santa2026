@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>Secret Santa | Accounts</title>
+        <link rel="stylesheet" href="style.css">
+    </head>
+    <body>
+        <header>
+            <h1>👥 Accounts</h1>
+            <p>Organizer tools for managing group accounts</p>
+            <nav aria-label="Main navigation">
+                <a href="index.html">Home</a>
+                <a href="chats.html">Chats</a>
+                <a href="supabase-app.html">Sign in</a>
+                <a href="inbox.html">Inbox</a>
+                <a href="accounts.html" aria-current="page">Accounts</a>
+                <a href="wishlists.html">Wish Lists</a>
+                <a href="draw.html">Draw</a>
+                <a href="emergency.html">Emergency</a>
+            </nav>
+        </header>
+        <main>
+            <p id="status" class="status" role="status" aria-live="polite">
+                Checking organizer access...
+            </p>
+            <section id="accountSection" class="hidden">
+                <div class="row">
+                    <h2>All accounts <span id="accountCount"></span></h2>
+                    <button id="refreshAccounts" type="button">Refresh</button>
+                </div>
+                <p>You can edit a member’s name, email, Christmas year, and approval status. Deleting an account also deletes its wish list, draw data, chat memberships, and messages. Chats it created are retained.</p>
+                <div id="accounts" class="cards accounts-grid"></div>
+            </section>
+        </main>
+        <footer>Made with love, bows & Christmas magic ♡</footer>
+        <script type="module" src="JS/accounts.js"></script>
+    </body>
+</html>

@@ -40,12 +40,17 @@ create table if not exists public.chat_members (
 create table if not exists public.messages (
  id bigint generated always as identity primary key,
  chat_id uuid not null references public.chats(id) on delete cascade,
- sender_id uuid not null references auth.users(id),
+ sender_id uuid not null references auth.users(id) on delete cascade,
 body text not null check(length(body) between 1 and 2000), created_at timestamptz not null default now()
 );
 create table if not exists public.wishlists (
  user_id uuid primary key references public.profiles(id) on delete cascade,
  wishes text not null default '' check(length(wishes) <= 5000),
+ favorite_color text not null default '' check(length(favorite_color) <= 100),
+ favorite_candy text not null default '' check(length(favorite_candy) <= 100),
+ item_urls text not null default '' check(length(item_urls) <= 5000),
+ items jsonb not null default '[]'::jsonb check(jsonb_typeof(items) = 'array'),
+ notes text not null default '' check(length(notes) <= 5000),
  updated_at timestamptz not null default now()
 );
 create table if not exists public.secret_assignments (
@@ -263,13 +268,29 @@ begin
   updated_by=excluded.updated_by,
   updated_at=now();
 end $$;
+create or replace function public.prepare_account_for_deletion(p_target uuid,p_owner uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+ if p_target=p_owner then raise exception 'Organizer accounts cannot be deleted here'; end if;
+ if not exists(select 1 from public.profiles where id=p_owner and status='approved' and is_owner) then
+  raise exception 'Approved organizer access required';
+ end if;
+ if not exists(select 1 from public.profiles where id=p_target and not is_owner) then
+  raise exception 'Account does not exist or is an organizer';
+ end if;
+ update public.chats set created_by=p_owner where created_by=p_target;
+ update public.secret_assignments set created_by=p_owner where created_by=p_target;
+ update public.exchange_details set updated_by=p_owner where updated_by=p_target;
+end $$;
 revoke all on function public.make_chat(text,int,uuid[]) from public;
 revoke all on function public.review_account(uuid,boolean) from public;
 revoke all on function public.mark_chat_read(uuid) from public;
 revoke all on function public.create_secret_draw(int),public.my_secret_assignment(int),public.reset_secret_draw(int) from public;
 revoke all on function public.save_my_preassignment(int,uuid),public.clear_my_preassignment(int) from public;
 revoke all on function public.save_exchange_details(int,date,numeric,numeric) from public;
+revoke all on function public.prepare_account_for_deletion(uuid,uuid) from public,anon,authenticated;
 grant execute on function public.make_chat(text,int,uuid[]),public.review_account(uuid,boolean),public.mark_chat_read(uuid),public.create_secret_draw(int),public.my_secret_assignment(int),public.reset_secret_draw(int),public.save_my_preassignment(int,uuid),public.clear_my_preassignment(int),public.save_exchange_details(int,date,numeric,numeric) to authenticated;
+grant execute on function public.prepare_account_for_deletion(uuid,uuid) to service_role;
 alter table public.profiles enable row level security;
 alter table public.chats enable row level security;
 alter table public.chat_members enable row level security;
