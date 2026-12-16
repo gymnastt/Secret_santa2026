@@ -108,6 +108,8 @@ revoke all on function public.create_secret_draw(int),public.my_secret_assignmen
 grant execute on function public.create_secret_draw(int),public.my_secret_assignment(int),public.reset_secret_draw(int) to authenticated;
 revoke all on function public.save_exchange_details(int,date,numeric,numeric) from public;
 grant execute on function public.save_exchange_details(int,date,numeric,numeric) to authenticated;
+revoke all on public.wishlists from anon,authenticated;
+revoke all on public.secret_assignments from anon,authenticated;
+revoke all on public.exchange_details from anon,authenticated;
 grant select,insert,update on public.wishlists to authenticated;
-grant select on public.secret_assignments to authenticated;
-grant select on public.exchange_details to authenticated;
+grant select on public.secret_assignments,public.exchange_details to authenticated;

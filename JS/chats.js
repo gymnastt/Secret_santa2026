@@ -261,12 +261,6 @@ async function openChat(chat) {
     $('messageText').focus();
 }
 
-for (let year = 2026; year <= 2100; year++) {
-    const option = document.createElement('option');
-    option.value = year;
-    option.textContent = year;
-    $('yearFilter').append(option);
-}
 $('yearFilter').value = '2027';
 
 $('login').addEventListener('submit', async event => {

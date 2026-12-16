@@ -195,6 +195,8 @@ create policy "approved members view exchange details" on public.exchange_detail
 -- No client insert/update/delete policies for profiles, chats, or chat_members.
 -- Signups use trusted trigger; reviews, chat creation, read receipts, and draws use checked functions.
 -- Enable Realtime for messages in Dashboard > Database > Publications > supabase_realtime.
+revoke all on public.wishlists from anon,authenticated;
+revoke all on public.secret_assignments from anon,authenticated;
+revoke all on public.exchange_details from anon,authenticated;
 grant select,insert,update on public.wishlists to authenticated;
-grant select on public.secret_assignments to authenticated;
-grant select on public.exchange_details to authenticated;
+grant select on public.secret_assignments,public.exchange_details to authenticated;

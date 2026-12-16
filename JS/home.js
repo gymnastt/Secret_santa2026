@@ -49,10 +49,15 @@ $('exchangeYear').addEventListener('change', () => {
 $('saveExchange').addEventListener('click', async () => {
     const year = Number($('exchangeYear').value);
     const date = $('exchangeDate').value;
+    const minPriceText = $('minPrice').value;
+    const maxPriceText = $('maxPrice').value;
     const minPrice = Number($('minPrice').value);
     const maxPrice = Number($('maxPrice').value);
     if (!Number.isInteger(year) || year < 2026 || year > 2100 ||
-        !date || !Number.isFinite(minPrice) || !Number.isFinite(maxPrice) ||
+        !date || minPriceText === '' || maxPriceText === '' ||
+        !$('exchangeDate').checkValidity() ||
+        !$('minPrice').checkValidity() || !$('maxPrice').checkValidity() ||
+        !Number.isFinite(minPrice) || !Number.isFinite(maxPrice) ||
         minPrice < 0 || maxPrice < minPrice) {
         showStatus('Enter a valid year, date, and price range (maximum must be at least the minimum).');
         return;
