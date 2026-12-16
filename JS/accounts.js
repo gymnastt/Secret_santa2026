@@ -127,24 +127,49 @@ async function loadAccounts() {
                 edit.disabled = true;
                 showStatus('Saving changes to ' + account.display_name + '…');
 
+                const updatedName = displayName.value.trim();
+                const updatedEmail = email.value.trim();
+                const updatedYear = Number(year.value);
+                const updatedStatus = status.value;
                 const { error: updateError } = await supabase.functions.invoke('update-account', {
                     body: {
                         userId: account.id,
-                        displayName: displayName.value.trim(),
-                        email: email.value.trim(),
-                        requestedYear: Number(year.value),
-                        status: status.value
+                        displayName: updatedName,
+                        email: updatedEmail,
+                        requestedYear: updatedYear,
+                        status: updatedStatus
                     }
                 });
                 if (updateError) {
                     save.disabled = false;
                     edit.disabled = false;
-                    showStatus('Could not update this account: ' + updateError.message);
+                    const message = updateError.context?.status === 404
+                        ? 'Account saving is not deployed yet. Run `supabase functions deploy update-account` from a Supabase CLI session linked to this project.'
+                        : updateError.message;
+                    showStatus('Could not update this account: ' + message);
                     return;
                 }
 
-                showStatus('Updated ' + displayName.value.trim() + '\'s account.');
-                await loadAccounts();
+                account.display_name = updatedName;
+                account.email = updatedEmail;
+                account.requested_year = updatedYear;
+                account.status = updatedStatus;
+                heading.textContent = updatedName;
+                details.textContent = updatedEmail + ' · ' + updatedStatus +
+                    ' · Christmas ' + updatedYear;
+                displayName.defaultValue = updatedName;
+                email.defaultValue = updatedEmail;
+                year.defaultValue = String(updatedYear);
+                for (const option of status.options) {
+                    option.defaultSelected = option.value === updatedStatus;
+                }
+                form.reset();
+                form.classList.add('hidden');
+                edit.textContent = 'Edit';
+                edit.setAttribute('aria-expanded', 'false');
+                save.disabled = false;
+                edit.disabled = false;
+                showStatus('Saved changes for ' + updatedName + '.');
             });
 
             card.append(edit, form);
