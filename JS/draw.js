@@ -119,7 +119,7 @@ $('reveal').addEventListener('click', async () => {
     });
     button.disabled = false;
     if (error) {
-        showStatus('Your assignment is not available yet. The organizer must finalize the draw first.');
+        showStatus('Could not reveal your assignment: ' + error.message);
         return;
     }
     $('assignment').textContent = '🎁 You are buying a gift for ' + data + '!';
