@@ -1,1 +1,99 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Secret Santa ♡</title><link rel="stylesheet" href="style.css"></head><body><header><h1>🎀 Secret Santa ♡</h1><p>A cozy little Christmas tradition</p><nav><a href="account-portal.html">Account</a><a href="chats.html">💌 Messaging Center</a><a href="#people">People</a><a href="#lists">Wish Lists</a><a href="#draw">Draw</a><a href="#emergency">🚨 Emergency</a></nav></header><main><div class="notice">✨ This is a <strong>single-browser prototype</strong>. Data stays on this device only. Do not use it for a real multi-phone exchange yet. We'll connect secure accounts and a database next.</div><section id="accounts"><h2>🎀 Returning next Christmas?</h2><p>You can keep your existing account, or request a new one for a future year. New accounts must be approved by the organizer before joining.</p><form id="requestForm"><label for="requestName">Name for new account</label><input id="requestName" required maxlength="60" placeholder="Your name or unique nickname"><label for="requestYear">Christmas year</label><input id="requestYear" type="number" min="2026" max="2100" value="2027" required><button>Request new account ♡</button></form><p id="requestStatus" role="status"></p></section><section id="people"><h2>🌲 Our Christmas Crew</h2><form id="addForm"><label for="person">Add a participant (any group size)</label><div class="row"><input id="person" required maxlength="60" placeholder="First name or nickname"><button>Add person</button></div></form><div id="peopleList" class="cards"></div></section><section id="lists"><h2>💌 Everyone's Wish Lists</h2><p>Click a name to see their list. Select your name to edit it in this prototype.</p><label for="listOwner">Edit list for</label><select id="listOwner"></select><label for="wishes">Gifts, favorite colors, snacks, stores, links...</label><textarea id="wishes" rows="5" placeholder="One wish per line"></textarea><button id="saveWishes">Save wish list ♡</button><div id="wishCards" class="cards"></div></section><section id="draw"><h2>🎁 Secret Santa Draw</h2><p>Already drew a name elsewhere? Save that exact match first. Then assign the rest randomly.</p><div class="warning">⚠️ <strong>Important:</strong> Only enter the person you actually drew! Choosing someone different can mess up everyone's assignments.</div><label for="giver">Person who is giving</label><select id="giver"></select><label for="recipient">Person they already drew</label><select id="recipient"></select><button id="saveExisting">I confirm this is the real assignment</button><hr><button id="drawRemaining">🎀 Randomly assign remaining people</button><p id="drawStatus" role="status"></p></section><section id="emergency"><h2>🚨 Emergency</h2><div class="warning">Prototype only: this organizer PIN is stored on this device and is <strong>not secure</strong>. Don't use a real password here.</div><div id="locked"><label for="pin">Organizer demo PIN</label><input id="pin" type="password" autocomplete="off" placeholder="Create or enter PIN"><button id="unlock">Unlock</button></div><div id="unlocked" hidden><h3>Pending account requests</h3><div id="pendingRequests" class="cards"></div><p>Click a name to reveal who they have.</p><div id="assignmentCards" class="cards"></div><button id="lock">Lock emergency page</button><button id="reset" class="danger">Reset this year's assignments</button></div></section></main><footer>Made with love, bows & Christmas magic ♡</footer><script src="script.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>Secret Santa ♡</title>
+        <link rel="stylesheet" href="style.css">
+    </head>
+    <body>
+        <header>
+            <h1>🎀 Secret Santa ♡</h1>
+            <p>A cozy little Christmas tradition</p>
+            <nav>
+                <a href="account-portal.html">Account</a>
+                <a href="chats.html">💌 Messaging Center</a>
+                <a href="#people">People</a>
+                <a href="#lists">Wish Lists</a>
+                <a href="#draw">Draw</a>
+                <a href="#emergency">🚨 Emergency</a>
+            </nav>
+        </header>
+        <main>
+            <div class="notice">
+                ✨ This is a <strong>single-browser prototype</strong>. Data stays on this device only. Do not use it for a real multi-phone exchange yet. We'll connect secure accounts and a database next.
+            </div>
+            <section id="accounts">
+                <h2>🎀 Returning next Christmas?</h2>
+                <p>
+                    You can keep your existing account, or request a new one for a future year. New accounts must be approved by the organizer before joining.
+                </p>
+                <form id="requestForm">
+                    <label for="requestName">Name for new account</label>
+                    <input id="requestName" required maxlength="60" placeholder="Your name or unique nickname">
+                    <label for="requestYear">Christmas year</label>
+                    <input id="requestYear" type="number" min="2026" max="2100" value="2027" required>
+                    <button>Request new account ♡</button>
+                </form>
+                <p id="requestStatus" role="status"></p>
+            </section>
+            <section id="people">
+                <h2>🌲 Our Christmas Crew</h2>
+                <form id="addForm">
+                    <label for="person">Add a participant (any group size)</label>
+                    <div class="row">
+                        <input id="person" required maxlength="60" placeholder="First name or nickname">
+                        <button>Add person</button>
+                    </div>
+                </form>
+                <div id="peopleList" class="cards"></div>
+            </section>
+            <section id="lists">
+                <h2>💌 Everyone's Wish Lists</h2>
+                <p>Click a name to see their list. Select your name to edit it in this prototype.</p>
+                <label for="listOwner">Edit list for</label>
+                <select id="listOwner"></select>
+                <label for="wishes">Gifts, favorite colors, snacks, stores, links...</label>
+                <textarea id="wishes" rows="5" placeholder="One wish per line"></textarea>
+                <button id="saveWishes">Save wish list ♡</button>
+                <div id="wishCards" class="cards"></div>
+            </section>
+            <section id="draw">
+                <h2>🎁 Secret Santa Draw</h2>
+                <p>Already drew a name elsewhere? Save that exact match first. Then assign the rest randomly.</p>
+                <div class="warning">
+                    ⚠️ <strong>Important:</strong> Only enter the person you actually drew! Choosing someone different can mess up everyone's assignments.
+                </div>
+                <label for="giver">Person who is giving</label>
+                <select id="giver"></select>
+                <label for="recipient">Person they already drew</label>
+                <select id="recipient"></select>
+                <button id="saveExisting">I confirm this is the real assignment</button>
+                <hr>
+                <button id="drawRemaining">🎀 Randomly assign remaining people</button>
+                <p id="drawStatus" role="status"></p>
+            </section>
+            <section id="emergency">
+                <h2>🚨 Emergency</h2>
+                <div class="warning">
+                    Prototype only: this organizer PIN is stored on this device and is <strong>not secure</strong>. Don't use a real password here.
+                </div>
+                <div id="locked">
+                    <label for="pin">Organizer demo PIN</label>
+                    <input id="pin" type="password" autocomplete="off" placeholder="Create or enter PIN">
+                    <button id="unlock">Unlock</button>
+                </div>
+                <div id="unlocked" hidden>
+                    <h3>Pending account requests</h3>
+                    <div id="pendingRequests" class="cards"></div>
+                    <p>Click a name to reveal who they have.</p>
+                    <div id="assignmentCards" class="cards"></div>
+                    <button id="lock">Lock emergency page</button>
+                    <button id="reset" class="danger">Reset this year's assignments</button>
+                </div>
+            </section>
+        </main>
+        <footer>Made with love, bows & Christmas magic ♡</footer>
+        <script src="script.js"></script>
+    </body>
+</html>
