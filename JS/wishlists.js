@@ -5,6 +5,10 @@ let user = null;
 let profile = null;
 let items = [];
 let pendingItemImage = '';
+let saveTimer = null;
+let wishlistChangeVersion = 0;
+let savingWishlist = false;
+let saveAgain = false;
 
 function showStatus(message) {
     $('status').textContent = message;
@@ -12,10 +16,12 @@ function showStatus(message) {
 
 function showWishlistError(prefix, error) {
     const message = error?.message || 'Unknown error';
-    const needsMigration = ['items', 'notes', 'favorite_color', 'item_urls'].some(column => message.includes(column)) &&
+    const needsMigration = [
+        'favorite_candy', 'favorite_color', 'items', 'item_urls', 'notes'
+    ].some(column => message.includes(column)) &&
         (message.includes('does not exist') || message.includes('schema cache'));
     showStatus(needsMigration
-        ? 'Run supabase-wishlist-fields-migration.sql in Supabase to enable the new item cards and notes.'
+        ? 'Your wish list could not be saved. Run supabase-wishlist-fields-migration.sql in Supabase to add the missing wish-list fields.'
         : prefix + message);
 }
 
@@ -178,6 +184,8 @@ function renderMyItems() {
         remove.addEventListener('click', () => {
             items.splice(index, 1);
             renderMyItems();
+            wishlistChangeVersion++;
+            void saveWishlist();
         });
         const actions = document.createElement('div');
         actions.className = 'wishlist-item-actions';
@@ -274,7 +282,9 @@ async function loadWishlists() {
     let wishlistsUnavailable = false;
     if (wishlistsResult.error) {
         const message = wishlistsResult.error.message || '';
-        const needsMigration = ['favorite_color', 'items', 'notes', 'item_urls'].some(column => message.includes(column)) &&
+        const needsMigration = [
+            'favorite_candy', 'favorite_color', 'items', 'item_urls', 'notes'
+        ].some(column => message.includes(column)) &&
             (message.includes('does not exist') || message.includes('schema cache'));
         if (needsMigration) {
             let legacyResult = await supabase.from('wishlists')
@@ -290,7 +300,7 @@ async function loadWishlists() {
                 statusMessages.push('Could not load wish lists: ' + legacyResult.error.message);
             } else {
                 wishlists = legacyResult.data || [];
-                statusMessages.push('Run supabase-wishlist-fields-migration.sql to enable item cards and notes.');
+                statusMessages.push('Run supabase-wishlist-fields-migration.sql to add the missing wish-list fields.');
             }
         } else {
             wishlistsUnavailable = true;
@@ -412,28 +422,69 @@ $('addItem').addEventListener('click', () => {
     $('itemPrice').value = '';
     pendingItemImage = '';
     renderMyItems();
-    showStatus('Item added. Save your wish list to share it.');
+    wishlistChangeVersion++;
+    void saveWishlist();
 });
 
-$('saveWishes').addEventListener('click', async () => {
-    const button = $('saveWishes');
-    button.disabled = true;
-    const { error } = await supabase.from('wishlists').upsert({
-        user_id: user.id,
-        favorite_color: $('favoriteColor').value.trim(),
-        favorite_candy: $('favoriteCandy').value.trim(),
-        item_urls: items.map(item => item.url).join('\n'),
-        items,
-        notes: $('wishlistNotes').value.trim(),
-        updated_at: new Date().toISOString()
-    });
-    button.disabled = false;
-    if (error) {
-        showWishlistError('Could not save your wish list: ', error);
+function scheduleWishlistSave() {
+    wishlistChangeVersion++;
+    if (saveTimer !== null) clearTimeout(saveTimer);
+    showStatus('Changes will save automatically.');
+    saveTimer = setTimeout(() => {
+        saveTimer = null;
+        void saveWishlist();
+    }, 750);
+}
+
+async function saveWishlist() {
+    if (saveTimer !== null) {
+        clearTimeout(saveTimer);
+        saveTimer = null;
+    }
+    if (savingWishlist) {
+        saveAgain = true;
         return;
     }
-    showStatus('Saved. Everyone in the approved group can now see your list.');
-    await loadWishlists();
+    if (!user) return;
+
+    const button = $('saveWishes');
+    const versionBeingSaved = wishlistChangeVersion;
+    savingWishlist = true;
+    button.disabled = true;
+    showStatus('Saving your wish list...');
+    try {
+        const { error } = await supabase.from('wishlists').upsert({
+            user_id: user.id,
+            favorite_color: $('favoriteColor').value.trim(),
+            favorite_candy: $('favoriteCandy').value.trim(),
+            item_urls: items.map(item => item.url).join('\n'),
+            items,
+            notes: $('wishlistNotes').value.trim(),
+            updated_at: new Date().toISOString()
+        });
+        if (error) {
+            showWishlistError('Could not save your wish list: ', error);
+            return;
+        }
+        if (versionBeingSaved === wishlistChangeVersion) {
+            showStatus('Saved. Everyone in the approved group can now see your list.');
+        }
+    } catch (requestError) {
+        showStatus('Could not save your wish list: ' +
+            (requestError?.message || 'The request could not reach Supabase. Check your connection and try again.'));
+    } finally {
+        savingWishlist = false;
+        button.disabled = false;
+        if (saveAgain || (versionBeingSaved !== wishlistChangeVersion && saveTimer === null)) {
+            saveAgain = false;
+            void saveWishlist();
+        }
+    }
+}
+
+$('saveWishes').addEventListener('click', saveWishlist);
+['favoriteColor', 'favoriteCandy', 'wishlistNotes'].forEach(id => {
+    $(id).addEventListener('input', scheduleWishlistSave);
 });
 
 if (!configured) {
